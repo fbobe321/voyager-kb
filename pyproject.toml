@@ -1,0 +1,24 @@
+[project]
+name = "voyager-kb"
+version = "0.1.0"
+description = "Agent-native retrieval client for the Voyager scientific knowledge base (whole-brain emulation / neural reconstruction)."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "CC-BY-4.0" }
+dependencies = [
+  "huggingface_hub>=0.20",
+  "sentence-transformers>=2.2",
+  "faiss-cpu>=1.7",
+  "rank-bm25>=0.2",
+  "numpy>=1.23",
+]
+
+[project.optional-dependencies]
+mcp = ["mcp>=1.0"]
+
+[project.scripts]
+voyager-kb = "voyager_kb.cli:main"
+
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://voyager-kb/schema/record.schema.json",
+  "title": "Voyager KB research record",
+  "description": "One atomic research record in the Voyager agent-native knowledge base. Agent-first; every quantitative claim must carry evidence, baseline, and limitation. Evidence classes are strictly separated.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id", "schema_version", "subject", "classification", "evidence_class",
+    "finding", "source", "confidence", "validation_status", "license",
+    "version", "modified_history"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "pattern": "^VKB-[0-9]{4}-[0-9]{6}$",
+      "description": "Stable unique id, e.g. VKB-2026-000123. Never reused."
+    },
+    "schema_version": { "type": "string", "const": "1.0" },
+    "subject": {
+      "type": "string",
+      "minLength": 3,
+      "description": "Scientific subject / short title of the record."
+    },
+    "classification": {
+      "type": "array",
+      "items": { "type": "string" },
+      "minItems": 1,
+      "description": "Ontology tags, e.g. ['neural-reconstruction','representational-drift','V1']."
+    },
+    "evidence_class": {
+      "type": "string",
+      "enum": ["established-literature", "voyager-finding", "hypothesis", "speculative"],
+      "description": "Strict separation of what is demonstrated vs claimed vs speculative."
+    },
+    "finding": {
+      "type": "string",
+      "minLength": 10,
+      "description": "The claim/finding, stated precisely. For voyager-finding/established-literature, include effect size + CI + baseline where applicable."
+    },
+    "supporting_evidence": {
+      "type": "string",
+      "description": "n, effect size, CI, baseline/comparator, metric; or the literature evidence. Required in practice for evidence_class in {voyager-finding, established-literature} (enforced by the validation gate, not the schema)."
+    },
+    "methodology": {
+      "type": "string",
+      "description": "How it was obtained (design, controls). Short."
+    },
+    "limitations": {
+      "type": "string",
+      "description": "Scope limits, confounds considered, power, generality bounds."
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "ref"],
+      "properties": {
+        "kind": { "type": "string", "enum": ["doi", "dataset-accession", "voyager-experiment", "url", "preprint"] },
+        "ref": { "type": "string", "description": "DOI / DANDI|Zenodo|Allen accession / Voyager exp_id / URL." },
+        "commit": { "type": "string", "description": "git short hash for voyager-experiment sources." },
+        "dataset_region": { "type": "string" },
+        "dataset_species": { "type": "string" },
+        "dataset_modality": { "type": "string" },
+        "acquisition_method": { "type": "string" }
+      },
+      "description": "Provenance. Third-party raw data is REFERENCED, never redistributed."
+    },
+    "confidence": {
+      "type": "string",
+      "enum": ["high", "moderate", "low", "exploratory"],
+      "description": "Calibrated confidence in the finding."
+    },
+    "validation_status": {
+      "type": "string",
+      "enum": ["gate-passed", "quarantined", "independently-reviewed", "self-audited", "unverified"],
+      "description": "Where the record stands in the Voyager validation pipeline."
+    },
+    "related_ids": {
+      "type": "array", "items": { "type": "string" }, "default": [],
+      "description": "Related record ids (knowledge-graph edges)."
+    },
+    "contradicts_ids": {
+      "type": "array", "items": { "type": "string" }, "default": [],
+      "description": "Record ids this finding conflicts with (preserve contradictions)."
+    },
+    "license": {
+      "type": "string",
+      "description": "SPDX id or dataset license. Voyager findings default CC-BY-4.0. Third-party summaries only if CC0/CC-BY. Uncertain -> quarantine."
+    },
+    "version": { "type": "string", "description": "Record semver, e.g. 1.0.0." },
+    "modified_history": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["version", "date", "change"],
+        "properties": {
+          "version": { "type": "string" },
+          "date": { "type": "string" },
+          "change": { "type": "string" }
+        }
+      },
+      "minItems": 1,
+      "description": "Append-only change log; corrections preserved, never silently overwritten."
+    },
+    "embedding_ref": {
+      "type": "string",
+      "description": "Pointer into the embedding shard (populated by the indexing step; not authored by hand)."
+    }
+  }
+}

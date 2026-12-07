@@ -1,0 +1,10 @@
+{
+  "name": "voyager-kb-client",
+  "version": "0.1.0",
+  "knowledge_repo": "fbobe3/voyager-kb",
+  "knowledge_repo_type": "huggingface-dataset",
+  "entrypoints": {"python": "voyager_kb.VoyagerKB.from_hf", "cli": "python -m voyager_kb.cli", "mcp": "python -m voyager_kb.mcp_server"},
+  "capabilities": ["hybrid-semantic-keyword-search", "selective-fetch", "evidence-class-filter"],
+  "tiers_served": ["validated"],
+  "disclaimer": "Signature recoverability is not evidence of consciousness/memory/identity preservation."
+}
